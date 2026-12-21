@@ -207,9 +207,12 @@
       <!-- Modal Content: Wrapped -->
       <div id="modalWrapped" class="p-5">
         <div class="rounded-2xl p-5 bg-gradient-to-br from-emerald-900/70 via-[#072a1f] to-[#041711] border border-emerald-400/25">
-          <!-- Avatar / Initials -->
+          <!-- Avatar / Cutout PNG -->
           <div class="flex flex-col items-center mb-5">
-            <div id="modalAvatar" class="w-24 h-24 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-3xl font-black text-emerald-300 uppercase mb-2 shadow-lg shadow-emerald-950"></div>
+            <div class="relative w-44 h-44 flex items-end justify-center mb-2">
+              <img id="modalPhoto" alt="" class="max-h-full max-w-full object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.65)] hidden" />
+              <div id="modalAvatar" class="w-24 h-24 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-3xl font-black text-emerald-300 uppercase shadow-lg shadow-emerald-950 my-auto"></div>
+            </div>
             <div id="modalSubtitle" class="text-xs text-emerald-200/70"></div>
           </div>
           <!-- Core numbers -->
@@ -374,7 +377,21 @@
       const p = DATA.jugadores.find(x => x.nombre === nombre);
       if (!p) return;
       document.getElementById('modalPlayerName').textContent = p.nombre;
-      document.getElementById('modalAvatar').textContent = p.nombre.slice(0, 2);
+      const avatarEl = document.getElementById('modalAvatar');
+      const photoEl = document.getElementById('modalPhoto');
+      avatarEl.textContent = p.nombre.slice(0, 2);
+      avatarEl.classList.remove('hidden');
+      photoEl.classList.add('hidden');
+      photoEl.alt = p.nombre;
+      photoEl.onload = () => {
+        photoEl.classList.remove('hidden');
+        avatarEl.classList.add('hidden');
+      };
+      photoEl.onerror = () => {
+        photoEl.classList.add('hidden');
+        avatarEl.classList.remove('hidden');
+      };
+      photoEl.src = `fotos/${encodeURIComponent(p.nombre)}.png`;
       document.getElementById('modalSubtitle').textContent = p.pj === 0
         ? 'Sin partidos registrados en 2026'
         : `${p.pg_wins}G · ${p.pe}E · ${p.pp}P`;
