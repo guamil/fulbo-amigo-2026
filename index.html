@@ -335,51 +335,7 @@
       const activeId = f === 'todos' ? 'filterTodos' : f === 'habituales' ? 'filterHabituales' : 'filterMvp';
       document.getElementById(activeId).className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-500 text-emerald-950';
   
-    async function sharePlayerCard() {
-      const btn = document.getElementById('btnShareCard');
-      const card = document.getElementById('shareableCard');
-      const playerName = document.getElementById('modalPlayerName').textContent || 'jugador';
-      const origHTML = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<span>Generando...</span>';
-      try {
-        const canvas = await html2canvas(card, {
-          backgroundColor: '#041d15',
-          scale: 2,
-          useCORS: true,
-          logging: false
-        });
-        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-        const fileName = `fulbo-amigo-2026-${playerName.toLowerCase().replace(/\s+/g, '-')}.png`;
-        const file = new File([blob], fileName, { type: 'image/png' });
-
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: `Fulbo amigo 2026 - ${playerName}`,
-            text: `Mi ficha oficial de Fulbo amigo 2026`
-          });
-        } else {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = fileName;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-        }
-      } catch (err) {
-        if (err && err.name !== 'AbortError') {
-          alert('No se pudo generar la imagen. Probá de nuevo.');
-        }
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = origHTML;
-      }
-    }
-
-    renderTable();
+      renderTable();
     }
 
     function sortBy(key) {
@@ -507,6 +463,51 @@
         <span class="text-rose-300 font-semibold">${s.motivo}</span>
       </div>
     `).join('');
+
+    async function sharePlayerCard() {
+      const btn = document.getElementById('btnShareCard');
+      const card = document.getElementById('shareableCard');
+      const playerName = document.getElementById('modalPlayerName').textContent || 'jugador';
+      const origHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>Generando...</span>';
+      try {
+        const canvas = await html2canvas(card, {
+          backgroundColor: '#041d15',
+          scale: 2,
+          useCORS: true,
+          logging: false
+        });
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        const fileName = `fulbo-amigo-2026-${playerName.toLowerCase().replace(/\s+/g, '-')}.png`;
+        const file = new File([blob], fileName, { type: 'image/png' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: `Fulbo amigo 2026 - ${playerName}`,
+            text: `Mi ficha oficial de Fulbo amigo 2026`
+          });
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          alert('No se pudo generar la imagen. Probá de nuevo.');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHTML;
+      }
+    }
+
 
     renderTable();
   </script>
