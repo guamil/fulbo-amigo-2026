@@ -44,6 +44,7 @@
     ::-webkit-scrollbar-track { background: #03110c; }
     ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 999px; }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body class="pitch-bg pb-16">
   <div class="max-w-5xl mx-auto px-3 sm:px-6 pt-6">
@@ -191,7 +192,13 @@
           <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400">Fulbo amigo 2026</span>
           <h2 id="modalPlayerName" class="text-2xl font-black text-white leading-tight capitalize"></h2>
         </div>
-        <button onclick="closeModal()" class="w-9 h-9 rounded-full bg-emerald-950 text-emerald-200 hover:bg-emerald-800 flex items-center justify-center font-bold">✕</button>
+        <div class="flex items-center gap-2">
+          <button id="btnShareCard" onclick="sharePlayerCard()" title="Compartir Ficha" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 text-xs font-bold transition shadow-lg shadow-emerald-900/40">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+            <span>Compartir</span>
+          </button>
+          <button onclick="closeModal()" class="w-9 h-9 rounded-full bg-emerald-950 text-emerald-200 hover:bg-emerald-800 flex items-center justify-center font-bold">✕</button>
+        </div>
       </div>
 
       <!-- Modal Subtabs -->
@@ -206,7 +213,11 @@
 
       <!-- Modal Content: Wrapped -->
       <div id="modalWrapped" class="p-5">
-        <div class="rounded-2xl p-5 bg-gradient-to-br from-emerald-900/70 via-[#072a1f] to-[#041711] border border-emerald-400/25">
+        <div id="shareableCard" class="rounded-2xl p-5 bg-gradient-to-br from-[#062c20] via-[#041d15] to-[#02100b] border border-emerald-400/25 shadow-2xl relative overflow-hidden">
+          <div class="text-center mb-3">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400">Fulbo amigo 2026</span>
+            <h3 id="cardPlayerTitle" class="text-xl font-black text-white capitalize leading-tight"></h3>
+          </div>
           <!-- Avatar / Cutout PNG -->
           <div class="flex flex-col items-center mb-5">
             <div class="relative w-44 h-44 flex items-end justify-center mb-2">
@@ -323,7 +334,52 @@
       });
       const activeId = f === 'todos' ? 'filterTodos' : f === 'habituales' ? 'filterHabituales' : 'filterMvp';
       document.getElementById(activeId).className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-500 text-emerald-950';
-      renderTable();
+  
+    async function sharePlayerCard() {
+      const btn = document.getElementById('btnShareCard');
+      const card = document.getElementById('shareableCard');
+      const playerName = document.getElementById('modalPlayerName').textContent || 'jugador';
+      const origHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>Generando...</span>';
+      try {
+        const canvas = await html2canvas(card, {
+          backgroundColor: '#041d15',
+          scale: 2,
+          useCORS: true,
+          logging: false
+        });
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        const fileName = `fulbo-amigo-2026-${playerName.toLowerCase().replace(/\s+/g, '-')}.png`;
+        const file = new File([blob], fileName, { type: 'image/png' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: `Fulbo amigo 2026 - ${playerName}`,
+            text: `Mi ficha oficial de Fulbo amigo 2026`
+          });
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          alert('No se pudo generar la imagen. Probá de nuevo.');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHTML;
+      }
+    }
+
+    renderTable();
     }
 
     function sortBy(key) {
@@ -377,6 +433,7 @@
       const p = DATA.jugadores.find(x => x.nombre === nombre);
       if (!p) return;
       document.getElementById('modalPlayerName').textContent = p.nombre;
+      document.getElementById('cardPlayerTitle').textContent = p.nombre;
       const avatarEl = document.getElementById('modalAvatar');
       const photoEl = document.getElementById('modalPhoto');
       avatarEl.textContent = p.nombre.slice(0, 2);
